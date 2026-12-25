@@ -12,6 +12,17 @@ docker compose up -d --build
 
 To create an administrator, set `ADMIN_EMAIL` and `ADMIN_PASSWORD` before `docker compose up`.
 
+## Test data
+10 users (`user01@example.com` … `user10@example.com`) with 0–5 dogs each, 21 dogs around central Warsaw.
+
+```bash
+export SEED_PASSWORD=choose-a-password
+docker compose -f compose.yaml -f compose.seed.yaml up -d --build
+./scripts/seed-check.sh
+```
+
+The password is applied when the users are first created. To start over: `docker compose down -v`.
+
 ## API
 All endpoints except registration, login and JWKS need `Authorization: Bearer <token>`.
 

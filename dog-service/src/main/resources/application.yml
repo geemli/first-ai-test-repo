@@ -9,6 +9,8 @@ spring:
     password: ${DB_PASSWORD:dev-only-password}
   flyway:
     schemas: dogs
+    # Lets the service start without the seed location after test data was applied.
+    ignore-migration-patterns: "repeatable:missing"
   security:
     oauth2:
       resourceserver:

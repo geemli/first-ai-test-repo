@@ -26,7 +26,11 @@ jobs:
         run: |
           export ADMIN_EMAIL=admin@example.com
           export ADMIN_PASSWORD="$(openssl rand -hex 16)"
-          docker compose up -d --build
+          export SEED_PASSWORD="$(openssl rand -hex 16)"
+          docker compose -f compose.yaml -f compose.seed.yaml up -d --build
+          ./scripts/seed-check.sh
+          # Restart without the seed: services must still start on the same database.
+          docker compose up -d
           ./scripts/smoke.sh
       - name: Service logs
         if: failure()
