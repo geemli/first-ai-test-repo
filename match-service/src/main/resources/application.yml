@@ -1,0 +1,21 @@
+server:
+  port: 8083
+spring:
+  application:
+    name: match-service
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/dogfriends}
+    username: ${DB_USER:dogfriends}
+    password: ${DB_PASSWORD:dev-only-password}
+  flyway:
+    schemas: matches
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: ${JWKS_URI:http://localhost:8081/.well-known/jwks.json}
+  mvc:
+    problemdetails:
+      enabled: true
+app:
+  dog-service-url: ${DOG_SERVICE_URL:http://localhost:8082}
