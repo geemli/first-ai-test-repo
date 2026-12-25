@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>4.2.1</version>
+        <relativePath/>
+    </parent>
+    <groupId>com.dogfriends</groupId>
+    <artifactId>dog-friends</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+    <modules>
+        <module>auth-service</module>
+        <module>dog-service</module>
+        <module>match-service</module>
+        <module>chat-service</module>
+    </modules>
+    <properties>
+        <java.version>21</java.version>
+    </properties>
+</project>
