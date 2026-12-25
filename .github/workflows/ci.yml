@@ -1,0 +1,33 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main, master]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      - name: Build and test
+        run: mvn -B -ntp verify
+  smoke:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Start all services and run the scenario
+        run: |
+          export ADMIN_EMAIL=admin@example.com
+          export ADMIN_PASSWORD="$(openssl rand -hex 16)"
+          docker compose up -d --build
+          ./scripts/smoke.sh
+      - name: Service logs
+        if: failure()
+        run: docker compose logs --tail=200
