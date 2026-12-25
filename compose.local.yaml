@@ -1,0 +1,7 @@
+services:
+  db:
+    # Lets you run a single service from the IDE.
+    ports: ["127.0.0.1:5432:5432"]
+  auth-service:
+    environment:
+      SPRING_FLYWAY_PLACEHOLDERS_SEEDPASSWORD: ${SEED_PASSWORD:?set SEED_PASSWORD}

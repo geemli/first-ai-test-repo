@@ -1,0 +1,12 @@
+# local
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/dogfriends}
+    username: ${DB_USER:dogfriends}
+    password: ${DB_PASSWORD:dev-only-password}
+logging:
+  level:
+    com.dogfriends: DEBUG
+    org.springframework.jdbc.core: DEBUG
+JWKS_URI: http://localhost:8081/.well-known/jwks.json
+DOG_SERVICE_URL: http://localhost:8082

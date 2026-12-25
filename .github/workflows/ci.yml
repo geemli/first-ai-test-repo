@@ -20,18 +20,36 @@ jobs:
   smoke:
     needs: build
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        env: [local, test, qa, prod]
     steps:
       - uses: actions/checkout@v7
-      - name: Start all services and run the scenario
+      - name: Start the environment and check it
+        env:
+          TARGET: ${{ matrix.env }}
         run: |
+          export DB_PASSWORD="$(openssl rand -hex 16)"
+          export SEED_PASSWORD="$(openssl rand -hex 16)"
           export ADMIN_EMAIL=admin@example.com
           export ADMIN_PASSWORD="$(openssl rand -hex 16)"
-          export SEED_PASSWORD="$(openssl rand -hex 16)"
-          docker compose -f compose.yaml -f compose.seed.yaml up -d --build
-          ./scripts/seed-check.sh
-          # Restart without the seed: services must still start on the same database.
-          docker compose up -d
-          ./scripts/smoke.sh
+          for e in qa prod; do cp env/$e.env.example env/$e.env; done
+          ./scripts/up.sh "$TARGET"
+          if [ "$TARGET" = prod ]; then
+            # Wait for the start, then make sure there is no test data.
+            for i in $(seq 1 90); do
+              curl -sf localhost:8081/.well-known/jwks.json >/dev/null && break
+              sleep 2
+            done
+            code=$(curl -s -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' \
+              -d "{\"email\":\"user01@example.com\",\"password\":\"$SEED_PASSWORD\"}" localhost:8081/api/auth/login)
+            test "$code" = 401
+            APP_ENV=test ./scripts/smoke.sh
+          else
+            ./scripts/seed-check.sh
+            ./scripts/smoke.sh
+          fi
       - name: Service logs
         if: failure()
-        run: docker compose logs --tail=200
+        run: docker ps -q | xargs -rn1 docker logs --tail=100

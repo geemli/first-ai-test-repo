@@ -2,8 +2,11 @@
 # End-to-end scenario against the running services. Needs curl and jq.
 # Set ADMIN_EMAIL and ADMIN_PASSWORD (same values as for auth-service) to check admin endpoints too.
 set -euo pipefail
+[ "${APP_ENV:-local}" != prod ] || { echo "Do not run this against prod" >&2; exit 1; }
 
-AUTH=http://localhost:8081 DOGS=http://localhost:8082 MATCH=http://localhost:8083 CHAT=http://localhost:8084
+# Override the URLs to check another host, for example QA.
+AUTH=${AUTH_URL:-http://localhost:8081} DOGS=${DOGS_URL:-http://localhost:8082}
+MATCH=${MATCH_URL:-http://localhost:8083} CHAT=${CHAT_URL:-http://localhost:8084}
 BODY=$(mktemp)
 
 for url in "$AUTH/.well-known/jwks.json" "$DOGS/error" "$MATCH/error" "$CHAT/error"; do

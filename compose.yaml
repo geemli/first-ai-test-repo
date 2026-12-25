@@ -1,11 +1,11 @@
-# Local development only.
+# Common part. Add compose.<env>.yaml, or just run scripts/up.sh <env>.
 services:
   db:
     image: postgis/postgis:17-3.5
     environment:
       POSTGRES_DB: dogfriends
       POSTGRES_USER: dogfriends
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-dev-only-password}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD}
     healthcheck:
       # -h forces TCP, which is closed while the image is still initialising.
       test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "dogfriends", "-d", "dogfriends"]
@@ -20,8 +20,10 @@ services:
         SERVICE: auth-service
     ports: ["127.0.0.1:8081:8081"]
     environment:
-      DB_URL: jdbc:postgresql://db:5432/dogfriends
-      DB_PASSWORD: ${DB_PASSWORD:-dev-only-password}
+      SPRING_PROFILES_ACTIVE: ${APP_ENV:?use scripts/up.sh}
+      DB_URL: ${DB_URL:-jdbc:postgresql://db:5432/dogfriends}
+      DB_USER: dogfriends
+      DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
     depends_on:
@@ -34,8 +36,10 @@ services:
         SERVICE: dog-service
     ports: ["127.0.0.1:8082:8082"]
     environment:
-      DB_URL: jdbc:postgresql://db:5432/dogfriends
-      DB_PASSWORD: ${DB_PASSWORD:-dev-only-password}
+      SPRING_PROFILES_ACTIVE: ${APP_ENV:?use scripts/up.sh}
+      DB_URL: ${DB_URL:-jdbc:postgresql://db:5432/dogfriends}
+      DB_USER: dogfriends
+      DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD}
       JWKS_URI: http://auth-service:8081/.well-known/jwks.json
     depends_on:
       db:
@@ -47,8 +51,10 @@ services:
         SERVICE: match-service
     ports: ["127.0.0.1:8083:8083"]
     environment:
-      DB_URL: jdbc:postgresql://db:5432/dogfriends
-      DB_PASSWORD: ${DB_PASSWORD:-dev-only-password}
+      SPRING_PROFILES_ACTIVE: ${APP_ENV:?use scripts/up.sh}
+      DB_URL: ${DB_URL:-jdbc:postgresql://db:5432/dogfriends}
+      DB_USER: dogfriends
+      DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD}
       JWKS_URI: http://auth-service:8081/.well-known/jwks.json
       DOG_SERVICE_URL: http://dog-service:8082
     depends_on:
@@ -61,8 +67,10 @@ services:
         SERVICE: chat-service
     ports: ["127.0.0.1:8084:8084"]
     environment:
-      DB_URL: jdbc:postgresql://db:5432/dogfriends
-      DB_PASSWORD: ${DB_PASSWORD:-dev-only-password}
+      SPRING_PROFILES_ACTIVE: ${APP_ENV:?use scripts/up.sh}
+      DB_URL: ${DB_URL:-jdbc:postgresql://db:5432/dogfriends}
+      DB_USER: dogfriends
+      DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD}
       JWKS_URI: http://auth-service:8081/.well-known/jwks.json
       MATCH_SERVICE_URL: http://match-service:8083
     depends_on:

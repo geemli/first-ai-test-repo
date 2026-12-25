@@ -1,0 +1,12 @@
+# No test data here.
+services:
+  db:
+    restart: unless-stopped
+  auth-service:
+    restart: unless-stopped
+  dog-service:
+    restart: unless-stopped
+  match-service:
+    restart: unless-stopped
+  chat-service:
+    restart: unless-stopped
