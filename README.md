@@ -2,26 +2,34 @@
 
 Find walking companions for your dog nearby. REST backend made of four Spring Boot services.
 
-## Run
-You need Docker.
+## Environments
+You need Docker. Each environment has its own Spring profile, compose file and database volume.
+
+| Env | Test data | DB password | Notes |
+|---|---|---|---|
+| local | yes | public dev value | SQL logging, database on port 5432 |
+| test | yes | public dev value | used for automated checks |
+| qa | yes | `env/qa.env` | debug logging |
+| prod | no | `env/prod.env` | restarts automatically |
 
 ```bash
-docker compose up -d --build
-./scripts/smoke.sh        # needs curl and jq
+export SEED_PASSWORD=choose-a-password   # local and test
+./scripts/up.sh local
+./scripts/smoke.sh                        # needs curl and jq
+./scripts/seed-check.sh
+./scripts/down.sh local
 ```
 
-To create an administrator, set `ADMIN_EMAIL` and `ADMIN_PASSWORD` before `docker compose up`.
+For qa and prod first copy `env/<env>.env.example` to `env/<env>.env` and fill it in.
+All environments use the same ports, so run one at a time on one machine.
+
+From the IDE: start the database with `./scripts/up.sh local`, stop the service you want to debug,
+and run it with `SPRING_PROFILES_ACTIVE=local`. For auth-service also set
+`SPRING_FLYWAY_PLACEHOLDERS_SEEDPASSWORD` (the password of the test users).
 
 ## Test data
 10 users (`user01@example.com` … `user10@example.com`) with 0–5 dogs each, 21 dogs around central Warsaw.
-
-```bash
-export SEED_PASSWORD=choose-a-password
-docker compose -f compose.yaml -f compose.seed.yaml up -d --build
-./scripts/seed-check.sh
-```
-
-The password is applied when the users are first created. To start over: `docker compose down -v`.
+The password is applied when the users are first created.
 
 ## API
 All endpoints except registration, login and JWKS need `Authorization: Bearer <token>`.

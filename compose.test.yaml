@@ -1,0 +1,4 @@
+services:
+  auth-service:
+    environment:
+      SPRING_FLYWAY_PLACEHOLDERS_SEEDPASSWORD: ${SEED_PASSWORD:?set SEED_PASSWORD}

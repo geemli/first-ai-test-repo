@@ -1,0 +1,12 @@
+# local
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/dogfriends}
+    username: ${DB_USER:dogfriends}
+    password: ${DB_PASSWORD:dev-only-password}
+  flyway:
+    locations: classpath:db/migration,classpath:db/seed
+logging:
+  level:
+    com.dogfriends: DEBUG
+    org.springframework.jdbc.core: DEBUG

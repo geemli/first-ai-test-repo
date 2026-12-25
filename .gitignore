@@ -28,3 +28,5 @@ target/
 .idea/
 *.iml
 .env
+env/qa.env
+env/prod.env

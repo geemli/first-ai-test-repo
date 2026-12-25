@@ -1,0 +1,9 @@
+# test
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/dogfriends}
+    username: ${DB_USER:dogfriends}
+    password: ${DB_PASSWORD:dev-only-password}
+logging:
+  level:
+    com.dogfriends: INFO
